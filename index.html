@@ -546,6 +546,7 @@
 
         <!-- Alertas grandes (fora da área de captura para não sujar o export) -->
         <div id="zeroLotAlert" class="alert-banner mb-4"></div>
+        <div id="underRiskAlert" class="alert-banner mb-4"></div>
         <div id="lotAnomalyAlert" class="alert-banner mb-4"></div>
         <div id="overCapAlert" class="alert-banner danger mb-4"></div>
 
@@ -797,6 +798,7 @@
         const DONATION_URL = "https://buymeacoffee.com/pedromag";
         const LOTS_STORAGE_PREFIX = "riskcalc_lots_";   // + tipo de ativo
         const ANOMALY_FACTOR = 2.5;                      // lote >= 2.5x a mediana => alerta
+        const UNDER_RISK_FACTOR = 0.75;                  // risco efetivo < 75% do pedido => alerta
         const ANOMALY_HISTORY_MAX = 20;                  // guarda os últimos 20 lotes por tipo
         const DUP_WINDOW_MS = 5 * 60 * 1000;             // janela p/ detetar registo duplicado (5 min)
 
@@ -929,6 +931,7 @@
                 anomaly: '⚠️ THIS LOT IS {ratio}x YOUR NORMAL<br>DOUBLE-CHECK THE SIZE',
                 zerolot: '⚠️ LOT = 0 · TRADE DOESN\'T FIT MAX LOSS<br><span class="text-sm font-semibold">The minimum lot ({step}) would risk {minRisk} &gt; {maxLoss}. Move the stop closer, raise Max Loss, or use fractional lots.</span>',
                 tranchezero: '⚠️ AN ENTRY ROUNDED TO 0 LOT<br><span class="text-sm font-semibold">Its % is too small for this asset\'s minimum step ({step}).</span>',
+                underrisk: '⚠️ EFFECTIVE RISK {risk} · {pct}% BELOW {target}<br><span class="text-sm font-semibold">This asset\'s minimum step ({step}) is too coarse for this capital: the lot rounds far down. Raise the Max Loss, use a closer stop, or trade another asset.</span>',
                 overcap: '🚨 RISK {risk} ABOVE MAX LOSS {maxLoss}<br>REDUCE THE LOTS',
             },
             fr: {
@@ -1034,6 +1037,7 @@
                 anomaly: '⚠️ CE LOT EST {ratio}x TON NORMAL<br>VÉRIFIE LA QUANTITÉ',
                 zerolot: '⚠️ LOT = 0 · LE TRADE NE TIENT PAS DANS LA PERTE MAX<br><span class="text-sm font-semibold">Le lot minimum ({step}) risquerait {minRisk} &gt; {maxLoss}. Rapproche le stop, augmente la Perte Max, ou utilise des lots fractionnés.</span>',
                 tranchezero: '⚠️ UNE ENTRÉE A ARRONDI À 0 LOT<br><span class="text-sm font-semibold">Son % est trop petit pour le pas minimum ({step}).</span>',
+                underrisk: '⚠️ RISQUE EFFECTIF {risk} · {pct}% SOUS {target}<br><span class="text-sm font-semibold">Le pas minimum de cet actif ({step}) est trop grossier pour ce capital : le lot est arrondi bien en dessous. Augmente la Perte Max, rapproche le stop, ou négocie un autre actif.</span>',
                 overcap: '🚨 RISQUE {risk} AU-DESSUS DE LA PERTE MAX {maxLoss}<br>RÉDUIS LES LOTS',
             },
             es: {
@@ -1140,6 +1144,7 @@
                 anomaly: '⚠️ ESTE LOTE ES {ratio}x TU NORMAL<br>CONFIRMA LA CANTIDAD',
                 zerolot: '⚠️ LOTE = 0 · EL TRADE NO CABE EN LA PÉRDIDA MÁX<br><span class="text-sm font-semibold">El lote mínimo ({step}) arriesgaría {minRisk} &gt; {maxLoss}. Acerca el stop, sube la Pérdida Máx, o usa lotes fraccionados.</span>',
                 tranchezero: '⚠️ UNA ENTRADA REDONDEÓ A 0 LOTE<br><span class="text-sm font-semibold">Su % es demasiado pequeño para el paso mínimo ({step}).</span>',
+                underrisk: '⚠️ RIESGO EFECTIVO {risk} · {pct}% POR DEBAJO DE {target}<br><span class="text-sm font-semibold">El paso mínimo de este activo ({step}) es demasiado grueso para este capital: el lote se redondea muy hacia abajo. Sube la Pérdida Máx, acerca el stop, o negocia otro activo.</span>',
                 overcap: '🚨 RIESGO {risk} POR ENCIMA DE LA PÉRDIDA MÁX {maxLoss}<br>REDUCE LOS LOTES',
             },
             pt: {
@@ -1246,6 +1251,7 @@
                 anomaly: '⚠️ ESTE LOTE É {ratio}x O TEU NORMAL<br>CONFIRMA A QUANTIDADE',
                 zerolot: '⚠️ LOTE = 0 · O TRADE NÃO CABE NA PERDA MÁX<br><span class="text-sm font-semibold">O lote mínimo deste ativo ({step}) arriscaria {minRisk} &gt; {maxLoss}. Aproxima o stop, aumenta a Perda Máx, ou usa um ativo/step com lote fracionado.</span>',
                 tranchezero: '⚠️ UMA ENTRADA ARREDONDOU PARA 0 LOTE<br><span class="text-sm font-semibold">A % dessa entrada é pequena demais para o incremento mínimo ({step}) deste ativo.</span>',
+                underrisk: '⚠️ RISCO EFETIVO {risk} · {pct}% ABAIXO DE {target}<br><span class="text-sm font-semibold">O passo mínimo deste ativo ({step}) é grosseiro demais para este capital: o lote arredonda muito para baixo. Aumenta a Perda Máx, aproxima o stop, ou negoceia outro ativo.</span>',
                 overcap: '🚨 RISCO {risk} ACIMA DA PERDA MÁX {maxLoss}<br>REDUZ OS LOTES',
             },
         };
@@ -2720,6 +2726,25 @@
                 zeroLotAlert.innerHTML = t('tranchezero', { step: formatLotExact(step) });
             } else {
                 zeroLotAlert.classList.remove('show');
+            }
+
+            /* ---- Alerta: risco efetivo muito abaixo do pedido (passo grosseiro) ---- */
+            // O lote arredonda sempre PARA BAIXO ao passo da corretora — nunca para cima,
+            // para não passar o teto. Quando o passo é grosseiro para o capital deste
+            // ativo, o que fica em risco pode ser bem menos do que planeaste: a trade
+            // deixa de ser a trade que pensaste. Em "$ em risco" o alvo é a soma que
+            // escreveste; em "% do lote" é a Perda Máx. Com o lote afinado à mão não
+            // avisa — aí o lote é escolha tua, não arredondamento.
+            const riskTarget = sizingMode === 'amt' ? sumPct : maxLoss;
+            const underAlert = document.getElementById('underRiskAlert');
+            if (totalQty > 0 && !tuned && riskTarget > 0 && realRisk < riskTarget * UNDER_RISK_FACTOR) {
+                underAlert.classList.add('show');
+                underAlert.innerHTML = t('underrisk', {
+                    risk: formatCurrency(realRisk), target: formatCurrency(riskTarget),
+                    pct: ((1 - realRisk / riskTarget) * 100).toFixed(0), step: formatLotExact(step)
+                });
+            } else {
+                underAlert.classList.remove('show');
             }
 
             /* --------------------- Alerta: risco acima do teto ---------------- */
