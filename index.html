@@ -491,9 +491,26 @@
                 </div>
             </div>
 
-            <!-- Stop aconselhado (quadro de padronização): é só sugestão — só escreve
-                 nos campos do SL quando carregas em "usar". -->
-            <div id="advStopBox" class="hidden text-xs rounded-lg border px-2.5 py-2 space-y-1" style="border-color:#bfdbfe;background:#eff6ff"></div>
+            <!-- Bloco do stop: stop aconselhado (quadro de padronização) + fator de
+                 volatilidade, juntos porque o fator mexe no stop. O aconselhado é só
+                 sugestão — só escreve nos SL quando carregas em "usar". -->
+            <div id="stopSection" class="rounded-lg border px-2.5 py-2 space-y-2" style="border-color:#bfdbfe;background:#eff6ff">
+                <div id="advStopBox" class="hidden text-xs space-y-1"></div>
+                <!-- Fator de volatilidade: multiplica a distância do stop. O lote desce
+                     na mesma proporção, por isso o dinheiro em risco mantém-se igual. -->
+                <div>
+                    <label for="volFactor" class="block text-xs font-bold text-gray-600 mb-1 uppercase" data-i18n="volf_label">Fator de volatilidade</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="volFactor" value="1" min="0.1" step="any" class="input-field text-sm shrink-0" style="width:72px">
+                        <div id="volFactorPresets" class="grid grid-cols-3 gap-2 flex-1 min-w-0">
+                            <button type="button" class="seg-btn" data-vol="1">1.0</button>
+                            <button type="button" class="seg-btn" data-vol="1.5">1.5</button>
+                            <button type="button" class="seg-btn" data-vol="2">2.0</button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-1" data-i18n="volf_help">Alarga o stop e reduz o lote na mesma proporção: o $ em risco não muda.</p>
+                </div>
+            </div>
 
             <!-- Take Profit único (SL é por entrada, acima) -->
             <div class="pt-2">
@@ -501,20 +518,6 @@
                 <input type="number" id="takeProfitPrice" value="1.0950" min="0" step="any" class="input-field w-full text-sm">
             </div>
 
-            <!-- Fator de volatilidade: multiplica a distância de cada stop. O lote desce
-                 na mesma proporção, por isso o dinheiro em risco mantém-se igual. -->
-            <div class="pt-3">
-                <label for="volFactor" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="volf_label">Fator de volatilidade</label>
-                <div class="flex gap-2">
-                    <input type="number" id="volFactor" value="1" min="0.1" step="any" class="input-field text-sm shrink-0" style="width:80px">
-                    <div id="volFactorPresets" class="grid grid-cols-3 gap-2 flex-1 min-w-0">
-                        <button type="button" class="seg-btn" data-vol="1">1.0</button>
-                        <button type="button" class="seg-btn" data-vol="1.5">1.5</button>
-                        <button type="button" class="seg-btn" data-vol="2">2.0</button>
-                    </div>
-                </div>
-                <p class="text-xs text-gray-400 mt-1" data-i18n="volf_help">Alarga os stops e reduz o lote na mesma proporção: o risco em $ não muda.</p>
-            </div>
 
             <div class="pt-2">
                 <label for="tradeDate" class="block text-xs font-bold text-gray-600 mb-1 uppercase" data-i18n="tradedate_label">Data da Trade (para o log)</label>
@@ -859,7 +862,8 @@
                 adv_from_avg: 'measured from the planned average price {price}',
                 adv_help: 'Stop distances from the position standardisation table, measured from the average price. Leave both blank to go back to the methodology values.',
                 adv_pip: 'Price value of 1 unit', adv_pip_hint: 'E.g. 0.0001 on EUR/USD, 0.01 on a JPY pair, 1 on an index.',
-                adv_with_factor: 'with factor {f}×: {dist} → <b>{price}</b> (the stop that counts)',
+                adv_in_use: 'in use',
+                adv_linked_hint: 'Your SLs follow the advised stop: they change with the volatility factor, the entries and the account. Typing an SL by hand unlinks them.',
                 tranches_label: 'Scaled Entries (Tranches)', tc_1: '1 Entry', tc_2: '2 Entries', tc_3: '3 Entries',
                 pct_help: 'Set the <b>% of total lot</b> at each entry — lots are computed so the total risk (avg price → stop) hits Max Loss.',
                 be_label: 'Break-even', acc_label: 'Account', acc_manage: 'Manage', acc_all: 'All accounts', acc_active: 'Active', acc_passive: 'Passive',
@@ -971,7 +975,8 @@
                 adv_from_avg: 'mesuré depuis le prix moyen prévu {price}',
                 adv_help: 'Distances de stop du tableau de standardisation des positions, mesurées depuis le prix moyen. Laisse les deux vides pour revenir aux valeurs de la méthodologie.',
                 adv_pip: 'Valeur de 1 unité en prix', adv_pip_hint: 'Ex. : 0,0001 sur EUR/USD, 0,01 sur une paire en JPY, 1 sur un indice.',
-                adv_with_factor: 'avec facteur {f}× : {dist} → <b>{price}</b> (le stop qui compte)',
+                adv_in_use: 'utilisé',
+                adv_linked_hint: 'Tes SL suivent le stop conseillé : ils changent avec le facteur de volatilité, les entrées et le compte. Saisir un SL à la main coupe le lien.',
                 tranches_label: 'Entrées échelonnées (Tranches)', tc_1: '1 Entrée', tc_2: '2 Entrées', tc_3: '3 Entrées',
                 pct_help: 'Définis le <b>% du lot total</b> à chaque entrée — les lots sont calculés pour que le risque total (prix moyen → stop) atteigne la Perte Max.',
                 be_label: 'Break-even', acc_label: 'Compte', acc_manage: 'Gérer', acc_all: 'Tous les comptes', acc_active: 'Actif', acc_passive: 'Passif',
@@ -1084,7 +1089,8 @@
                 adv_from_avg: 'medido desde el precio medio previsto {price}',
                 adv_help: 'Distancias de stop del cuadro de estandarización de posiciones, medidas desde el precio medio. Deja ambas en blanco para volver a los valores de la metodología.',
                 adv_pip: 'Valor de 1 unidad en precio', adv_pip_hint: 'Ej.: 0,0001 en EUR/USD, 0,01 en un par con JPY, 1 en un índice.',
-                adv_with_factor: 'con factor {f}×: {dist} → <b>{price}</b> (el stop que cuenta)',
+                adv_in_use: 'en uso',
+                adv_linked_hint: 'Tus SL siguen el stop aconsejado: cambian con el factor de volatilidad, las entradas y la cuenta. Escribir un SL a mano los desvincula.',
                 tranches_label: 'Entradas Parciales (Tramos)', tc_1: '1 Entrada', tc_2: '2 Entradas', tc_3: '3 Entradas',
                 pct_help: 'Define el <b>% del lote total</b> en cada entrada — los lotes se calculan para que el riesgo total (precio medio → stop) alcance la Pérdida Máx.',
                 be_label: 'Break-even', acc_label: 'Cuenta', acc_manage: 'Gestionar', acc_all: 'Todas las cuentas', acc_active: 'Activa', acc_passive: 'Pasiva',
@@ -1198,7 +1204,8 @@
                 adv_from_avg: 'medido do preço médio planeado {price}',
                 adv_help: 'Distâncias de stop do quadro de padronização das posições, medidas a partir do preço médio. Deixa as duas em branco para voltar aos valores da metodologia.',
                 adv_pip: 'Quanto vale 1 unidade em preço', adv_pip_hint: 'Ex.: 0,0001 no EUR/USD, 0,01 num par com JPY, 1 num índice.',
-                adv_with_factor: 'com fator {f}×: {dist} → <b>{price}</b> (é este que conta)',
+                adv_in_use: 'em uso',
+                adv_linked_hint: 'Os SL seguem o stop aconselhado: mudam com o fator de volatilidade, as entradas e a conta. Escrever um SL à mão desliga a ligação.',
                 tranches_label: 'Entradas Parceladas (Tranches)', tc_1: '1 Entrada', tc_2: '2 Entradas', tc_3: '3 Entradas',
                 pct_help: 'Defines a <b>% do lote total</b> em cada entrada — os lotes são calculados para que o risco total (preço médio → stop) bata na Perda Máx.',
                 be_label: 'Break-even', acc_label: 'Conta', acc_manage: 'Gerir', acc_all: 'Todas as contas', acc_active: 'Ativo', acc_passive: 'Passivo',
@@ -1923,7 +1930,8 @@
             localStorage.setItem(ACCOUNT_CUR_KEY, name);
             settingsChanged();
             renderAccountSelector();
-            renderAdvisedStop();   // o perfil (ativo/passivo) sai da conta
+            // O perfil (ativo/passivo) sai da conta: a sugestão e os SL ligados mudam com ela.
+            calculateTradeSummary({ keepOverride: true });
         }
         // A conta de uma trade; as antigas (sem conta) pertencem à primeira.
         function accountOf(t) {
@@ -2152,68 +2160,105 @@
             const n = Number(d).toString();
             return unit === '$' ? '$' + n : `${n} ${unit}`;
         }
-        // Linha(s) de sugestão por baixo das entradas. Lê os campos diretamente, porque
-        // tem de funcionar antes de haver um SL válido (é aí que mais faz falta).
+        // Stops ligados ao aconselhado: depois de "usar", os SL SEGUEM o stop
+        // aconselhado — mudam sozinhos com o fator de volatilidade, as entradas, o TP
+        // e a conta (perfil). Já trazem o fator lá dentro, por isso o cálculo não o
+        // volta a aplicar. Escrever um SL à mão desliga a ligação (listener nos SL).
+        // Só em memória: ao recarregar, o formulário volta aos valores de origem.
+        let advLink = null;   // { profile: 'a' | 'p' } ou null
+
+        // Contexto comum: ativo, entradas, preço médio planeado e lado do stop.
+        // Lê os campos diretamente, porque tem de funcionar antes de haver um SL
+        // válido (é aí que a sugestão mais faz falta).
+        function advisedContext() {
+            const sym = currentSymbolKey();
+            if (!sym) return { reason: 'nosym' };
+            const adv = advisedStopFor(sym);
+            if (!adv) return { reason: 'noadv' };
+            const entries = [];
+            for (let i = 0; i < trancheCount; i++) entries.push(parseFloat(document.getElementById('entry' + (i + 1)).value));
+            const tp = parseFloat(document.getElementById('takeProfitPrice').value);
+            if (entries.some(isNaN) || isNaN(tp)) return { reason: 'inputs', adv };
+            const avg = plannedAverage(entries);
+            // Lado do stop: o take profit diz se é compra (TP acima) ou venda (TP abaixo).
+            if (tp === avg) return { reason: 'inputs', adv };
+            return { adv, entries, avg, isBuy: tp > avg, f: volFactor() };
+        }
+        // Stop aconselhado de um perfil, já com o fator: distância base × fator,
+        // medida do preço médio planeado. ok = todas as entradas do lado certo.
+        function advisedStopPrice(ctx, k) {
+            const dist = ctx.adv[k];
+            if (!(dist > 0)) return null;
+            const d = dist * ctx.f;
+            const stop = ctx.isBuy ? ctx.avg - d * ctx.adv.pip : ctx.avg + d * ctx.adv.pip;
+            const ok = stop > 0 && ctx.entries.every(e => ctx.isBuy ? e > stop : e < stop);
+            return { dist, d, stop: +stop.toFixed(8), ok };
+        }
+        // Perfil a usar na ligação: o da conta, se se reconhecer; senão o escolhido no "usar".
+        function linkedProfile() {
+            return accountProfile() || (advLink && advLink.profile) || 'a';
+        }
+        // Reescreve os SL quando estão ligados ao aconselhado. Devolve true se os SL
+        // estão ligados (e portanto já trazem o fator).
+        function syncAdvisedStop() {
+            if (!advLink) return false;
+            const ctx = advisedContext();
+            // Ativo sem stop aconselhado: não há nada a seguir — a ligação acaba.
+            if (ctx.reason === 'nosym' || ctx.reason === 'noadv') { advLink = null; return false; }
+            // A meio de escrever uma entrada/TP: mantém os SL como estão até dar para calcular.
+            if (ctx.reason) return true;
+            const s = advisedStopPrice(ctx, linkedProfile());
+            if (!s || !s.ok) { advLink = null; return false; }   // deixou de servir: SL voltam a ser teus
+            for (let i = 0; i < trancheCount; i++) {
+                const inp = document.getElementById('sl' + (i + 1));
+                if (inp) inp.value = s.stop;
+            }
+            return true;
+        }
+        // Linha(s) de sugestão por baixo das entradas.
         function renderAdvisedStop() {
             const box = document.getElementById('advStopBox');
             if (!box) return;
-            const sym = currentSymbolKey();
-            if (!sym) { box.classList.add('hidden'); return; }
-            const adv = advisedStopFor(sym);
+            const ctx = advisedContext();
             const editBtn = label => `<button type="button" onclick="editAdvisedStop()" class="font-bold text-blue-600 hover:underline">${label}</button>`;
-            if (!adv) {
+            if (ctx.reason === 'nosym' || ctx.reason === 'inputs') { box.classList.add('hidden'); return; }
+            if (ctx.reason === 'noadv') {
                 box.innerHTML = `<span class="text-gray-500">${t('adv_none')}</span> ${editBtn(t('adv_set'))}`;
                 box.classList.remove('hidden');
                 return;
             }
-            const entries = [];
-            for (let i = 0; i < trancheCount; i++) entries.push(parseFloat(document.getElementById('entry' + (i + 1)).value));
-            const tp = parseFloat(document.getElementById('takeProfitPrice').value);
-            if (entries.some(isNaN) || isNaN(tp)) { box.classList.add('hidden'); return; }
-            const avg = plannedAverage(entries);
-            // Lado do stop: o take profit diz se é compra (TP acima) ou venda (TP abaixo).
-            if (tp === avg) { box.classList.add('hidden'); return; }
-            const isBuy = tp > avg;
             const prof = accountProfile();
             const perfis = prof ? [prof] : ['a', 'p'];
-            const f = volFactor();
+            const emUso = advLink ? linkedProfile() : null;
             let html = `<div class="flex flex-wrap items-baseline justify-between gap-x-2">`
                 + `<span class="font-bold uppercase tracking-wider text-[10px]" style="color:#1d4ed8">🎯 ${t('adv_title')}`
-                + (adv.custom ? ` <span class="normal-case font-semibold text-gray-500">(${t('adv_custom')})</span>` : '') + `</span>`
+                + (ctx.adv.custom ? ` <span class="normal-case font-semibold text-gray-500">(${t('adv_custom')})</span>` : '') + `</span>`
                 + editBtn(t('adv_edit')) + `</div>`;
             perfis.forEach(k => {
-                const dist = adv[k];
-                if (!(dist > 0)) return;
-                const stop = isBuy ? avg - dist * adv.pip : avg + dist * adv.pip;
-                // Todas as entradas têm de ficar do lado certo deste stop.
-                const ok = stop > 0 && entries.every(e => isBuy ? e > stop : e < stop);
+                const s = advisedStopPrice(ctx, k);
+                if (!s) return;
+                // Com fator ≠ 1 a conta fica à vista: 50 pips × 1.5 = 75 pips.
+                const distTxt = ctx.f !== 1
+                    ? `${fmtAdvDist(s.dist, ctx.adv.unit)} × ${Number(ctx.f)} = ${fmtAdvDist(+s.d.toFixed(8), ctx.adv.unit)}`
+                    : fmtAdvDist(s.dist, ctx.adv.unit);
+                let acao;
+                if (!s.ok) acao = `<span style="color:#b45309">${t('adv_too_wide')}</span>`;
+                else if (emUso === k) acao = `<span class="font-bold" style="color:#059669">✓ ${t('adv_in_use')}</span>`;
+                else acao = `<button type="button" onclick="useAdvisedStop('${k}')" class="font-bold text-blue-600 hover:underline">${t('adv_use')}</button>`;
                 html += `<div class="flex flex-wrap items-baseline gap-x-1.5">`
                     + `<span class="font-semibold text-gray-600">${t(k === 'a' ? 'acc_active' : 'acc_passive')}:</span>`
-                    + `<span class="text-gray-500">${fmtAdvDist(dist, adv.unit)} →</span>`
-                    + `<span class="font-extrabold" style="color:#dc2626">${formatPrice(stop)}</span>`
-                    + (ok
-                        ? `<button type="button" onclick="useAdvisedStop(${+stop.toFixed(8)})" class="font-bold text-blue-600 hover:underline">${t('adv_use')}</button>`
-                        : `<span style="color:#b45309">${t('adv_too_wide')}</span>`)
-                    + `</div>`;
-                // Com fator ≠ 1: o stop que vai mesmo contar (o "usar" escreve o base e
-                // o cálculo alarga-o — é o mesmo stop ajustado que aparece no resumo).
-                if (f !== 1 && ok) {
-                    const adj = isBuy ? avg - dist * f * adv.pip : avg + dist * f * adv.pip;
-                    html += `<div class="pl-2 text-[11px]" style="color:#b45309">`
-                        + t('adv_with_factor', { f: Number(f), dist: fmtAdvDist(+(dist * f).toFixed(8), adv.unit), price: formatPrice(adj) })
-                        + `</div>`;
-                }
+                    + `<span class="text-gray-500">${distTxt} →</span>`
+                    + `<span class="font-extrabold" style="color:#dc2626">${formatPrice(s.stop)}</span>`
+                    + acao + `</div>`;
             });
-            html += `<div class="text-[10px] text-gray-400">${t('adv_from_avg', { price: formatPrice(avg) })}</div>`;
+            html += `<div class="text-[10px] text-gray-400">${t('adv_from_avg', { price: formatPrice(ctx.avg) })}</div>`;
+            if (advLink) html += `<div class="text-[10px]" style="color:#059669">${t('adv_linked_hint')}</div>`;
             box.innerHTML = html;
             box.classList.remove('hidden');
         }
-        // Escreve o stop aconselhado em todos os SL das entradas em uso.
-        function useAdvisedStop(price) {
-            for (let i = 0; i < trancheCount; i++) {
-                const inp = document.getElementById('sl' + (i + 1));
-                if (inp) inp.value = price;
-            }
+        // "usar": liga os SL ao stop aconselhado deste perfil (já com o fator).
+        function useAdvisedStop(k) {
+            advLink = { profile: k === 'p' ? 'p' : 'a' };
             calculateTradeSummary();
         }
         // Editar as distâncias deste símbolo. Tudo em branco = volta à tabela da metodologia.
@@ -2292,7 +2337,7 @@
             renderAccountSelector();
             renderAccountFilter();
             renderJournal();
-            renderAdvisedStop();   // o nome da conta pode ter mudado o perfil
+            calculateTradeSummary({ keepOverride: true });   // o nome da conta pode ter mudado o perfil
         }
 
         // Alcunha do ativo que está no campo do símbolo.
@@ -2601,7 +2646,9 @@
         // (incluindo o listener de input, que passa um Event) repõe o lote calculado.
         function calculateTradeSummary(opts) {
             if (!(opts && opts.keepOverride === true)) lotOverrides = null;
-            // Antes de qualquer validação: a sugestão serve sobretudo quando ainda não há SL.
+            // Antes de qualquer validação: os SL ligados ao aconselhado acompanham o
+            // fator/entradas/conta, e a sugestão serve sobretudo quando ainda não há SL.
+            const advLinked = syncAdvisedStop();
             renderAdvisedStop();
             const symbol = document.getElementById('assetSymbol').value.trim();
             const balance = parseFloat(document.getElementById('accountBalance').value);
@@ -2647,10 +2694,12 @@
             // lote sai de risco ÷ distância, o lote desce na mesma proporção e o
             // dinheiro em risco mantém-se — stop base × fator = stop ajustado.
             // O lado do stop nunca muda (M está do lado das entradas), só a distância.
+            // Exceção: SL ligados ao stop aconselhado já trazem o fator — não se
+            // volta a aplicar (seria contar a volatilidade duas vezes).
             // -------------------------------------------------------------------
             const volF = volFactor();
             const slsBase = sls.slice();
-            if (volF !== 1) {
+            if (volF !== 1 && !advLinked) {
                 if (sls.every(s => s === sls[0])) {
                     const M = plannedAverage(entries);
                     const unico = M + (sls[0] - M) * volF;
@@ -2795,7 +2844,8 @@
             // Fator de volatilidade em vigor: mostra o stop base e o ajustado, com o
             // atalho para passar o ajustado aos campos (o botão não entra na imagem).
             const volLine = document.getElementById('volAdjLine');
-            if (volF !== 1) {
+            // Com os SL ligados ao aconselhado não há "base → ajustado": o SL já é o ajustado.
+            if (volF !== 1 && !advLinked) {
                 const uniq = arr => arr.map(formatPrice).filter((v, i, a) => a.indexOf(v) === i).join(' / ');
                 volLine.innerHTML =
                     `<span class="text-[10px] uppercase font-bold tracking-wider" style="color:#b45309">${t('volf_label')} ${Number(volF)}×</span>`
@@ -4690,6 +4740,10 @@
                 applySpecFor(currentSymbolKey());
                 renderSymbolChips();
             });
+            // Escrever um SL à mão desliga a ligação ao stop aconselhado (corre antes do
+            // recálculo do #inputs, porque o evento chega primeiro ao próprio campo).
+            ['sl1', 'sl2', 'sl3'].forEach(id =>
+                document.getElementById(id).addEventListener('input', () => { advLink = null; }));
             // Valor do contrato e passo mínimo: ficam guardados no símbolo em uso.
             ['contractSize', 'lotStep'].forEach(id =>
                 document.getElementById(id).addEventListener('input', saveCurrentSpec));
