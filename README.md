@@ -17,7 +17,8 @@
 - Lote **tradeable a 2 casas** (0.01, CFD) + valor **exato a 4 casas**.
 - **Tipo de ativo** (Forex, Índices, Cripto, Ações, Comodities) que preenche o valor do contrato por defeito (editável).
 - **Ficha por símbolo** — valor do contrato, **passo mínimo** e tipo de ativo ficam guardados em cada símbolo e voltam sozinhos quando o escolhes (0.1 num índice, 0.001 em BTC, 1 em ADA).
-- **Fator de volatilidade** (1.0 / 1.5 / 2.0, ou à mão) — alarga a distância de cada stop e reduz o lote na mesma proporção: o $ em risco não muda. Mostra `stop base → stop ajustado` e passa os stops ajustados aos campos com um clique.
+- **Fator de volatilidade** (1.0 / 1.5 / 2.0, ou à mão) — alarga a distância de cada stop e reduz o lote na mesma proporção: o $ em risco não muda. Um stop único continua único (alarga a partir do preço médio planeado). Mostra `stop base → stop ajustado` e passa os stops ajustados aos campos com um clique.
+- **Stop aconselhado** — as distâncias do quadro "Padronização das posições" (perfil ativo e passivo, 27 ativos: índices, forex, metais, energia, agrícolas, cripto), medidas do preço médio planeado. O perfil sai da conta escolhida (Ativo/Passivo). É só sugestão: escreve no SL apenas quando carregas em "usar"; com fator ≠ 1 mostra também o stop ajustado. Editável por símbolo.
 - Alertas grandes: **lote anómalo** (Nx a mediana dos últimos ~20 lotes), **lote = 0 / trade não cabe no teto** e **risco efetivo** mais de 25% abaixo do que pediste (o passo do ativo é grosseiro demais para o teu capital).
 - Rácio **R:R** com objetivo mínimo 1:2 e check de risco da carteira.
 
